@@ -1,0 +1,37 @@
+# Environment & rahasia
+.env
+backend/.env
+frontend/.env
+.env.local
+
+# Database & data lokal pengguna
+data/*.db
+data/*.db-journal
+data/*.db-wal
+data/*.db-shm
+data/*.log
+data/*.log.*
+data/receipts/*
+!data/receipts/.gitkeep
+backups/*
+!backups/.gitkeep
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+
+# Node / Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.env
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
