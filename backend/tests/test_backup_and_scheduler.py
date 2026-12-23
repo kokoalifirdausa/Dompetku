@@ -96,3 +96,28 @@ def test_advance_next_run_date_and_process_due_recurring(db_session):
 
     txs = db_session.scalars(select(Transaction).where(Transaction.source == "rutin")).all()
     assert len(txs) == 2
+
+
+def test_pay_recurring_endpoint(api_request):
+    w_id = api_request("POST", "/api/wallets", json={"name": "BCA", "type": "bank", "initial_balance": 1_000_000}).json()["id"]
+    rec_resp = api_request(
+        "POST",
+        "/api/recurring",
+        json={
+            "name": "IndiHome",
+            "type": "keluar",
+            "amount": 330_000,
+            "wallet_id": w_id,
+            "frequency": "bulanan",
+            "interval_value": 1,
+            "next_run_date": "2026-12-23",
+            "is_active": True,
+        },
+    )
+    assert rec_resp.status_code == 201
+    rec_id = rec_resp.json()["id"]
+
+    pay_resp = api_request("POST", f"/api/recurring/{rec_id}/pay")
+    assert pay_resp.status_code == 200
+    assert pay_resp.json()["next_run_date"] == "2027-01-23"
+    assert api_request("GET", f"/api/wallets/{w_id}").json()["balance"] == 670_000

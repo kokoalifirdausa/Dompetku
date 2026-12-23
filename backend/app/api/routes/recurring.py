@@ -5,7 +5,8 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, joinedload
 
 from app.core.database import get_db
-from app.models import RecurringTransaction
+from app.models import RecurringTransaction, Transaction
+from app.scheduler.jobs import advance_next_run_date
 from app.schemas.entities import RecurringCreate, RecurringOut, RecurringUpdate
 
 router = APIRouter(prefix="/recurring", tags=["Transaksi Berulang"])
@@ -78,6 +79,45 @@ def update_recurring(
         )
     for key, value in payload.model_dump(exclude_unset=True).items():
         setattr(item, key, value)
+    db.commit()
+    loaded = db.scalar(
+        select(RecurringTransaction)
+        .options(
+            joinedload(RecurringTransaction.wallet),
+            joinedload(RecurringTransaction.to_wallet),
+            joinedload(RecurringTransaction.category),
+        )
+        .where(RecurringTransaction.id == item.id)
+    )
+    assert loaded is not None
+    return _serialize(loaded)
+
+
+@router.post("/{recurring_id}/pay", response_model=RecurringOut)
+def pay_recurring_now(
+    recurring_id: int,
+    db: Session = Depends(get_db),
+) -> RecurringOut:
+    """Catat pembayaran tagihan langganan sekarang & majukan tanggal jatuh tempo berikutnya."""
+    item = db.get(RecurringTransaction, recurring_id)
+    if not item:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Tagihan berulang tidak ditemukan"
+        )
+    tx = Transaction(
+        date=item.next_run_date,
+        type=item.type,
+        amount=item.amount,
+        wallet_id=item.wallet_id,
+        to_wallet_id=item.to_wallet_id if item.type == "transfer" else None,
+        category_id=None if item.type == "transfer" else item.category_id,
+        note=item.note or f"Tagihan: {item.name}",
+        source="rutin",
+    )
+    db.add(tx)
+    item.next_run_date = advance_next_run_date(
+        item.next_run_date, item.frequency, item.interval_value
+    )
     db.commit()
     loaded = db.scalar(
         select(RecurringTransaction)

@@ -8,6 +8,7 @@ import { AnggaranPage } from './pages/AnggaranPage'
 import { DashboardPage } from './pages/DashboardPage'
 import { DompetPage } from './pages/DompetPage'
 import { ImporPage } from './pages/ImporPage'
+import { KalenderPage } from './pages/KalenderPage'
 import { KategoriPage } from './pages/KategoriPage'
 import { LaporanPage } from './pages/LaporanPage'
 import { LoginPage } from './pages/LoginPage'
@@ -99,6 +100,15 @@ function AuthenticatedApp() {
             element={
               <DompetPage
                 wallets={wallets}
+                onChanged={() => setRefreshKey((k) => k + 1)}
+              />
+            }
+          />
+          <Route
+            path="/kalender"
+            element={
+              <KalenderPage
+                refreshKey={refreshKey}
                 onChanged={() => setRefreshKey((k) => k + 1)}
               />
             }

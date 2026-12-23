@@ -2,6 +2,7 @@ import { NavLink, Outlet } from 'react-router-dom'
 import {
   ArrowLeftRight,
   BarChart3,
+  CalendarDays,
   Eye,
   EyeOff,
   FileUp,
@@ -30,6 +31,7 @@ const NAV_GROUPS = [
   {
     label: 'PERENCANAAN',
     items: [
+      { to: '/kalender', label: 'Kalender tagihan', icon: CalendarDays },
       { to: '/anggaran', label: 'Anggaran', icon: PieChart },
       { to: '/target', label: 'Target tabungan', icon: Target },
       { to: '/rutin', label: 'Rutin & rencana', icon: Repeat },
@@ -47,9 +49,9 @@ const NAV_GROUPS = [
 
 const MOBILE_ITEMS = [
   { to: '/', label: 'Ringkasan', icon: Home, end: true },
+  { to: '/kalender', label: 'Kalender', icon: CalendarDays },
   { to: '/riwayat', label: 'Riwayat', icon: ArrowLeftRight },
   { to: '/dompet', label: 'Dompet', icon: Wallet },
-  { to: '/anggaran', label: 'Anggaran', icon: PieChart },
   { to: '/laporan', label: 'Laporan', icon: BarChart3 },
 ]
 
